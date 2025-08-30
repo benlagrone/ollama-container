@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    # No host port publishing to avoid conflicts with 8000/8001
+    # Exposes 11434 only to containers on the same Docker network
+    expose:
+      - "11434"
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - fortress-phronesis-net
+
+networks:
+  fortress-phronesis-net:
+    external: true
+    name: fortress-phronesis-net
+
+volumes:
+  ollama:
+
