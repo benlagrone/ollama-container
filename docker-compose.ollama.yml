@@ -5,10 +5,10 @@ services:
     image: ollama/ollama:latest
     container_name: ollama
     restart: unless-stopped
-    # No host port publishing to avoid conflicts with 8000/8001
-    # Exposes 11434 only to containers on the same Docker network
-    expose:
-      - "11434"
+    # Publish to host for access from Ubuntu and LAN
+    # Avoid 8000/8001; use native Ollama port 11434
+    ports:
+      - "11434:11434"
     volumes:
       - ollama:/root/.ollama
     networks:
@@ -21,4 +21,3 @@ networks:
 
 volumes:
   ollama:
-

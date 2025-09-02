@@ -12,10 +12,22 @@ docker network inspect fortress-phronesis-net >/dev/null 2>&1 || \
   docker network create fortress-phronesis-net
 ```
 
-2) Bring up Ollama via Compose (no host ports exposed)
+2) Bring up Ollama via Compose (host-accessible on 11434)
 
 ```bash
 docker compose -f docker-compose.ollama.yml up -d
+
+Test from the Ubuntu host:
+
+```bash
+curl -s http://localhost:11434/api/tags
+```
+
+Test from another machine on your LAN:
+
+```bash
+curl -s http://<server-ip>:11434/api/tags
+```
 ```
 
 3) Pull a model inside the container
@@ -30,5 +42,5 @@ docker compose -f docker-compose.ollama.yml exec ollama ollama pull mistral
 - Example env for dependent services: `OLLAMA_HOST=http://ollama:11434`
 
 Notes
-- This setup does not publish any host ports, so it avoids conflicts with 8000/8001 and is only reachable by containers on `fortress-phronesis-net`.
-- If you must expose to the host later, map a non-conflicting port explicitly (e.g., `- "11434:11434"`) in `docker-compose.ollama.yml`, but keep 8000/8001 unused.
+- Port 11434 is published to the host (not 8000/8001). Containers on `fortress-phronesis-net` can still reach `http://ollama:11434` directly.
+- To restrict to host-only access (not the whole LAN), bind to loopback: set `ports: ["127.0.0.1:11434:11434"]` in `docker-compose.ollama.yml`.
